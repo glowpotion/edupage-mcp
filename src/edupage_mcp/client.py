@@ -24,9 +24,10 @@ from edupage_api.exceptions import (
     CaptchaException,
     SecondFactorFailedException,
 )
-from edupage_api.exceptions import FailedToParseGradeDataError
+from edupage_api.exceptions import FailedToParseGradeDataError, MissingDataException
 from edupage_api.grades import Term
-from edupage_api.login import Login, TwoFactorLogin
+from edupage_api.login_session import LoginSession
+from edupage_api.twofactor import TwoFactorLogin
 from edupage_api.substitution import Substitution
 from edupage_api.utils import RequestUtil
 
@@ -115,8 +116,8 @@ class EdupageClient:
         self._logged_in(first, edupage)
         if _account_type(edupage) == "parent":
             try:
-                for sub in edupage.get_subdomains():
-                    schools.setdefault(sub, School(sub))
+                for acct in edupage.get_school_accounts():
+                    schools.setdefault(acct.subdomain, School(acct.subdomain))
             except Exception:  # noqa: BLE001 - one school is still usable
                 pass
         return schools
@@ -174,7 +175,7 @@ class EdupageClient:
         if not sid:
             return False
         try:
-            Login(edupage).reload_data(school.subdomain, sid, self.config.username)
+            LoginSession(edupage).reload_data(school.subdomain, sid, self.config.username)
         except Exception:  # noqa: BLE001
             return False
         if not getattr(edupage, "is_logged_in", False) or not edupage.data:
@@ -238,8 +239,8 @@ class EdupageClient:
             # Discovery stopped at the first school; finish it now.
             edupage = school.edupage
             if _account_type(edupage) == "parent":
-                for sub in edupage.get_subdomains():
-                    self._schools.setdefault(sub, School(sub))
+                for acct in edupage.get_school_accounts():
+                    self._schools.setdefault(acct.subdomain, School(acct.subdomain))
         return {"status": "success", "school": school.subdomain, "message": "Logged in."}
 
     def _two_factor_message(self, school: School) -> TwoFactorRequired:
@@ -275,7 +276,7 @@ class EdupageClient:
             if not saved or saved.get("username") != self.config.username:
                 return None
             edupage = self._new_edupage()
-            Login(edupage).reload_data(school.subdomain, saved["sid"], self.config.username)
+            LoginSession(edupage).reload_data(school.subdomain, saved["sid"], self.config.username)
         except Exception:  # noqa: BLE001 - expired or unreadable; log in normally
             return None
         if not getattr(edupage, "is_logged_in", False):
@@ -458,6 +459,18 @@ class EdupageClient:
                 # Schools without written evaluations have no `vsetkyVcelicky` block.
                 text_grades = []
             return grades, text_grades, Directory(edupage.data.get("dbi"))
+
+        return self.run(student.school, call)
+
+    def attendance(self, student: Student, day: date) -> tuple[Any, list, dict]:
+        """Statistics as of ``day`` (None if EduPage has none), per-lesson records and arrivals."""
+        def call(edupage: Edupage) -> tuple[Any, list, dict]:
+            self.select_child(edupage, student)
+            try:
+                stats = edupage.get_attendance_statistics(day)
+            except MissingDataException:
+                stats = None
+            return stats, edupage.get_lesson_attendance(), edupage.get_arrivals()
 
         return self.run(student.school, call)
 

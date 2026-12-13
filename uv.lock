@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -332,19 +332,19 @@ wheels = [
 
 [[package]]
 name = "edupage-api"
-version = "0.13.0"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/58/e3/c371b4987f63a6176afbafa474e511bb8817a8b40eec73590a1207ab9819/edupage_api-0.13.0.tar.gz", hash = "sha256:0b06201b07835e37459e937e40aaee270239e4493c6851499cfb382dbedd8ce7", size = 44745, upload-time = "2026-09-30T09:46:59.852Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8f/d9/a0559cea94b77ba50e2c0ff90a67a671a20ec73a26ae89b6214cf53b757d/edupage_api-0.15.0.tar.gz", hash = "sha256:0327acb1bd4a5eca9262477197bbfac7664edbb5ffc9fdfe9ac98420772331fc", size = 77996, upload-time = "2026-12-06T01:27:01.185Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/93/9d/a91e1324e7feb064337d9a8a7ad99097dd305cdcf6c8da3dc0ff31b5327a/edupage_api-0.13.0-py3-none-any.whl", hash = "sha256:87d72fa84938e6071800b7114bf762da821c63a40497e8ac3e4befa173b1b57d", size = 47817, upload-time = "2026-09-30T09:46:58.635Z" },
+    { url = "https://files.pythonhosted.org/packages/26/61/87cacc42d757a5e786da00f1d38cdac6605b33e0c948b51766031c3b1f32/edupage_api-0.15.0-py3-none-any.whl", hash = "sha256:3baa26cd94c37553ed157a46518cb3d91ca5b38d8269161391568518846f3bc2", size = 60074, upload-time = "2026-12-06T01:26:59.772Z" },
 ]
 
 [[package]]
 name = "edupage-mcp"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "anyio" },
@@ -360,7 +360,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "anyio", specifier = ">=4.0" },
-    { name = "edupage-api", specifier = ">=0.13.0,<0.14" },
+    { name = "edupage-api", specifier = ">=0.15.0,<0.16" },
     { name = "mcp", specifier = ">=2.0,<3" },
 ]
 

@@ -326,3 +326,27 @@ def test_briefing_survives_a_failing_section(service, today):
     assert [h["title"] for h in section["exams"]] == ["Quiz"]
     assert section["today"] == []
     assert any(w.startswith("meals:") for w in section["warnings"])
+
+
+def test_attendance_returns_records_since_date(service, today):
+    from datetime import date, datetime, time
+    from types import SimpleNamespace
+
+    def lesson(day):
+        return SimpleNamespace(
+            date=day, period=2, start_time=time(8, 50), end_time=time(9, 35), is_whole_day=False,
+            presence=SimpleNamespace(name="ABSENT"),
+            absence_type=SimpleNamespace(name="Ill", short="I", category=SimpleNamespace(value="o")),
+            subject=SimpleNamespace(name="Matematika"), teachers=[SimpleNamespace(name="Ann")],
+            note=None, excuse_note="Flu",
+        )
+
+    FakeEdupage.lesson_attendance = [lesson(date(2020, 1, 5)), lesson(today)]
+    FakeEdupage.arrivals = {"x": SimpleNamespace(date=today, arrival=datetime(2026, 1, 1, 8, 5), departure=None)}
+    result = service.get_attendance(None, "today")
+    assert result["statistics"] is None
+    assert result["count"] == 1
+    assert result["records"][0] | {} == result["records"][0]
+    assert (result["records"][0]["excused"], result["records"][0]["type"]) == (True, "Ill")
+    assert result["records"][0]["teachers"] == ["Ann"]
+    assert result["arrivals"] == [{"date": today.isoformat(), "arrival": "08:05", "departure": None}]

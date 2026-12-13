@@ -145,8 +145,9 @@ class FakeEdupage:
     def login_auto(self, username: str, password: str):
         return self.login(username, password, next(iter(type(self).accounts)))
 
-    def get_subdomains(self) -> list[str]:
-        return list(type(self).subdomains or type(self).accounts)
+    def get_school_accounts(self):
+        from types import SimpleNamespace
+        return [SimpleNamespace(subdomain=s) for s in (type(self).subdomains or type(self).accounts)]
 
     def get_school_year(self) -> int:
         return self.data["dp"]["year"]
@@ -156,6 +157,20 @@ class FakeEdupage:
 
     def get_grades(self):
         return type(self).grades
+
+    def get_attendance_statistics(self, day):
+        return type(self).attendance_stats
+
+    def get_arrivals(self):
+        return type(self).arrivals
+
+    arrivals: dict[str, Any] = {}
+
+    def get_lesson_attendance(self):
+        return type(self).lesson_attendance
+
+    attendance_stats: Any = None
+    lesson_attendance: list[Any] = []
 
     def get_text_grades(self):
         return type(self).text_grades
@@ -177,6 +192,9 @@ def reset_fake():
     FakeEdupage.fail_login = None
     FakeEdupage.grades = []
     FakeEdupage.text_grades = []
+    FakeEdupage.attendance_stats = None
+    FakeEdupage.arrivals = {}
+    FakeEdupage.lesson_attendance = []
     yield
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -15,6 +16,7 @@ from .parsing import (
     boarder_id,
     fold,
     grade_to_dict,
+    lesson_attendance_to_dict,
     group_by_date,
     is_visible,
     meal_credit,
@@ -261,6 +263,30 @@ class EdupageService:
             "records": records,
             "note": "Built from the absence and excuse notices on the timeline; the "
                     "attendance page in EduPage is authoritative.",
+        }
+
+    def get_attendance(self, student: str | None, since: str | None) -> dict[str, Any]:
+        s = self.client.resolve_student(student)
+        start = self.parse_date(since, "since", self.school_year_start())
+        stats, lessons, arrivals = self.client.attendance(s, self.today())
+        records = [r for r in map(lesson_attendance_to_dict, lessons) if r["date"] >= start.isoformat()]
+        records.sort(key=lambda r: (r["date"], r["period"] or 0), reverse=True)
+        return {
+            "status": "success",
+            "student": s.as_dict(),
+            "since": start.isoformat(),
+            # Lesson and minute counts for the school year, each split into excused/unexcused.
+            "statistics": asdict(stats) if stats else None,
+            "count": len(records),
+            "records": records,
+            # EduPage only lists these on some days (e.g. days with an absence).
+            "arrivals": [
+                {"date": a.date.isoformat(),
+                 "arrival": a.arrival.strftime("%H:%M") if a.arrival else None,
+                 "departure": a.departure.strftime("%H:%M") if a.departure else None}
+                for a in sorted(arrivals.values(), key=lambda a: a.date, reverse=True)
+                if a.date.isoformat() >= start.isoformat()
+            ],
         }
 
     # -- grades --------------------------------------------------------------------------

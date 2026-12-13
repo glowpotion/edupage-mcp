@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-13
+
+### Added
+- `get_attendance` tool: official attendance statistics and per-lesson records
+  (absence type, excused state, subject, teachers, excuse note) and arrival times.
+
+### Changed
+- Upgraded `edupage-api` to 0.15.0 (pin is now `>=0.15.0,<0.16`); adapted to its
+  moved login classes and the replacement of `get_subdomains` by `get_school_accounts`.
+
 ## [0.2.0] - 2026-09-30
 
 ### Added

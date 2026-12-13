@@ -236,6 +236,21 @@ async def get_absences(student: StudentArg = None, since: str | None = None) -> 
 
 
 @mcp.tool(
+    title="Get attendance",
+    description=(
+        "Official attendance from EduPage's attendance page: totals of lessons "
+        "absent, late and early minutes (excused vs unexcused), plus every lesson "
+        "with an attendance record since `since` (default the start of the school "
+        "year): absence type, excused or not, subject, teachers and excuse note, and arrival/departure times where EduPage lists them. "
+        "More precise than `get_absences`, which is built from timeline notices."
+    ),
+    annotations=READ,
+)
+async def get_attendance(student: StudentArg = None, since: str | None = None) -> dict[str, Any]:
+    return await _run(lambda s: s.get_attendance(student, since))
+
+
+@mcp.tool(
     title="Get school events",
     description=(
         "School calendar events for a student between `start_date` (default today) "

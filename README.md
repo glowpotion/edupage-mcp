@@ -22,6 +22,7 @@ parent account; the schools are discovered automatically.
 | `get_messages` | `student?`, `since?` (14 days), `search?`, `limit?` | Messages and chats, newest first, replies nested, attachments, read-receipt requests |
 | `get_notifications` | `student?`, `since?` (7 days), `types?`, `search?`, `limit?`, `include_system?` | The whole timeline: grades, homework, events, absences, payments, sign-up forms, substitutions... |
 | `get_grades` | `student?`, `subject?`, `school_year?`, `term?`, `since?` | Marks with weight, points, class average, teacher; per-subject weighted averages; written evaluations as `text_grades` |
+| `get_attendance` | `student?`, `since?` (school year start) | Official attendance page: lesson/late/early totals (excused vs not) and per-lesson records with excuse notes |
 | `get_absences` | `student?`, `since?` (school year start) | Absences with periods and excused state, excuse notes, day totals |
 | `get_events` | `student?`, `start_date?`, `end_date?` (30 days) | Trips, exams, school events, holidays and days off |
 | `get_substitutions` | `student?` or school, `date?`, `all_classes?` | The substitution plan for the student's class (or the whole school) and missing teachers |
@@ -367,7 +368,7 @@ choices listed), a date it cannot read, a meal past its deadline.
 ### Limitations
 
 - `get_absences` is built from the absence and excuse notices on the
-  timeline, not EduPage's attendance page, so it can miss entries a school
+  timeline, not EduPage's attendance page (use `get_attendance` for that), so it can miss entries a school
   records without a notice.
 - `get_events` lists events that were announced on the timeline; EduPage's
   full calendar can hold more.

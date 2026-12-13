@@ -11,7 +11,7 @@ from conftest import FakeEdupage
 
 READ_TOOLS = {
     "get_account", "get_briefing", "get_timetable", "get_homework", "get_messages",
-    "get_notifications", "get_grades", "get_absences", "get_events", "get_substitutions",
+    "get_notifications", "get_grades", "get_absences", "get_attendance", "get_events", "get_substitutions",
     "get_meals", "get_school_info", "list_teachers", "complete_login",
 }
 WRITE_TOOLS = {"send_message", "order_meal"}

@@ -614,6 +614,25 @@ def text_grade_to_dict(grade: Any, directory: Directory, tz: tzinfo) -> dict[str
     }
 
 
+def lesson_attendance_to_dict(rec: Any) -> dict[str, Any]:
+    """An ``edupage_api`` ``LessonAttendance`` as a dict."""
+    kind = rec.absence_type
+    return {
+        "date": rec.date.isoformat(),
+        "period": rec.period,
+        "start_time": rec.start_time.strftime("%H:%M") if rec.start_time else None,
+        "end_time": rec.end_time.strftime("%H:%M") if rec.end_time else None,
+        "whole_day": rec.is_whole_day,
+        "presence": rec.presence.name.lower() if rec.presence else None,
+        "type": (kind.name or kind.short) if kind else None,
+        "excused": {"o": True, "n": False}.get(kind.category.value) if kind and kind.category else None,
+        "subject": rec.subject.name if rec.subject else None,
+        "teachers": [t.name for t in rec.teachers],
+        "note": rec.note or None,
+        "excuse_note": rec.excuse_note or None,
+    }
+
+
 def summarise_grades(grades: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Per-subject count and weighted average of the numeric marks (1 is best)."""
     subjects: dict[str, dict[str, Any]] = {}
